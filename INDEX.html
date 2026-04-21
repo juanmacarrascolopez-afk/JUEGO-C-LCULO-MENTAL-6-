@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reto de Cálculo Mental - 6° Primaria</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; width: 350px; }
+        h1 { color: #2c3e50; font-size: 1.5rem; }
+        .stats { display: flex; justify-content: space-around; margin-bottom: 1rem; font-weight: bold; color: #34495e; }
+        #question { font-size: 2.5rem; margin: 1.5rem 0; color: #2980b9; }
+        input { width: 80%; padding: 10px; font-size: 1.2rem; border: 2px solid #bdc3c7; border-radius: 8px; outline: none; transition: border 0.3s; }
+        input:focus { border-color: #3498db; }
+        .btn { background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 1rem; margin-top: 1rem; }
+        .btn:hover { background: #219150; }
+        #feedback { margin-top: 10px; height: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="game-container">
+    <h1>Cálculo Mental 6º</h1>
+    <div class="stats">
+        <div>Tiempo: <span id="time">60</span>s</div>
+        <div>Puntos: <span id="score">0</span></div>
+    </div>
+    
+    <div id="game-area">
+        <div id="question">¡Listo?</div>
+        <input type="number" id="answer" placeholder="Respuesta" autocomplete="off">
+        <div id="feedback"></div>
+        <button class="btn" id="start-btn">Empezar Juego</button>
+    </div>
+</div>
+
+<script>
+    let score = 0;
+    let timeLeft = 60;
+    let correctAnswer;
+    let timer;
+    let isPlaying = false;
+
+    const questionEl = document.getElementById('question');
+    const answerInput = document.getElementById('answer');
+    const scoreEl = document.getElementById('score');
+    const timeEl = document.getElementById('time');
+    const startBtn = document.getElementById('start-btn');
+    const feedbackEl = document.getElementById('feedback');
+
+    function generateQuestion() {
+        const ops = ['+', '-', '*', '/'];
+        const op = ops[Math.floor(Math.random() * ops.length)];
+        let n1, n2;
+
+        switch(op) {
+            case '+': n1 = rand(10, 100); n2 = rand(10, 100); correctAnswer = n1 + n2; break;
+            case '-': n1 = rand(50, 150); n2 = rand(10, 50); correctAnswer = n1 - n2; break;
+            case '*': n1 = rand(2, 12); n2 = rand(2, 15); correctAnswer = n1 * n2; break;
+            case '/': 
+                n2 = rand(2, 10); 
+                correctAnswer = rand(2, 12); 
+                n1 = n2 * correctAnswer; // Para asegurar división exacta
+                break;
+        }
+        questionEl.innerText = `${n1} ${op === '*' ? '×' : op === '/' ? '÷' : op} ${n2}`;
+    }
+
+    function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function startGame() {
+        score = 0;
+        timeLeft = 60;
+        scoreEl.innerText = score;
+        timeEl.innerText = timeLeft;
+        isPlaying = true;
+        answerInput.value = '';
+        answerInput.focus();
+        startBtn.style.display = 'none';
+        generateQuestion();
+        
+        timer = setInterval(() => {
+            timeLeft--;
+            timeEl.innerText = timeLeft;
+            if (timeLeft <= 0) endGame();
+        }, 1000);
+    }
+
+    function endGame() {
+        clearInterval(timer);
+        isPlaying = false;
+        questionEl.innerText = "¡Fin!";
+        answerInput.style.display = 'none';
+        feedbackEl.innerText = `Puntuación final: ${score}`;
+        startBtn.innerText = "Reintentar";
+        startBtn.style.display = 'inline-block';
+    }
+
+    answerInput.addEventListener('keyup', (e) => {
+        if (!isPlaying) return;
+        if (parseInt(answerInput.value) === correctAnswer) {
+            score++;
+            scoreEl.innerText = score;
+            feedbackEl.innerText = "¡Correcto!";
+            feedbackEl.style.color = "green";
+            answerInput.value = '';
+            generateQuestion();
+        }
+    });
+
+    startBtn.addEventListener('click', () => {
+        answerInput.style.display = 'inline-block';
+        feedbackEl.innerText = '';
+        startGame();
+    });
+</script>
+
+</body>
+</html>
